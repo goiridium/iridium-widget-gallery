@@ -1,0 +1,78 @@
+package gallery
+
+templ categoryBarView(c *CategoryBarConcrete) {
+	@shell(&c.Frame, "category-bar") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, nil)
+			<div class="irwg-body">
+				<div class="irwg-total irwg-num">{ c.Total }</div>
+				<div class="irwg-catbar" role="img" aria-label={ c.Title }>
+					for i, s := range c.Segments {
+						if s.Value > 0 {
+							<span
+								class="irwg-catbar-seg"
+								{ c.colour(i, s)... }
+								style={ "flex-grow:" + num(s.Value) }
+								title={ s.Label + ": " + c.Format(s.Value) }
+							></span>
+						}
+					}
+				</div>
+				<ul class="irwg-legend">
+					for i, s := range c.Segments {
+						<li>
+							<span
+								class="irwg-swatch"
+								{ c.colour(i, s)... }
+							></span>
+							<span class="irwg-legend-label">{ s.Label }</span>
+							<span class="irwg-num irwg-legend-value">{ c.Format(s.Value) }</span>
+							<span class="irwg-num irwg-legend-share">{ FormatPercent(c.share(s), 0) }</span>
+						</li>
+					}
+				</ul>
+			</div>
+			@footer(nil, c.Frame.Actions)
+		</section>
+	}
+}
+
+templ barListView(c *BarListConcrete) {
+	@shell(&c.Frame, "bar-list") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, nil)
+			<div class="irwg-body">
+				if c.NameHeading != "" || c.ValueHeading != "" {
+					<div class="irwg-barlist-head">
+						<span>{ c.NameHeading }</span>
+						<span>{ c.ValueHeading }</span>
+					</div>
+				}
+				<ol class="irwg-barlist" data-tone={ c.Tone.attr() }>
+					for _, item := range c.Items {
+						<li class="irwg-barlist-row">
+							<span class="irwg-barlist-bar" style={ "width:" + pct(ratio(item.Value, c.Max)) }></span>
+							<span class="irwg-barlist-label">
+								if item.Icon != nil {
+									@item.Icon.Component()
+								}
+								if item.Href != "" {
+									<a class="irwg-a" href={ templ.URL(item.Href) }>{ item.Label }</a>
+								} else {
+									<span>{ item.Label }</span>
+								}
+							</span>
+							<span class="irwg-num irwg-barlist-value">{ c.Format(item.Value) }</span>
+							if len(c.Frame.ItemActions) > 0 {
+								<span class="irwg-barlist-actions">
+									@itemButtons(&c.Frame, item.key())
+								</span>
+							}
+						</li>
+					}
+				</ol>
+			</div>
+			@footer(c.Links, c.Frame.Actions)
+		</section>
+	}
+}

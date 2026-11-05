@@ -1,0 +1,212 @@
+package gallery
+
+import (
+	"strings"
+
+	"github.com/iridiumgo/iridium-icons/icon"
+	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/iridiumgo/iridium/core/security/csp"
+)
+
+// shell wraps every widget: its heading and, for a polling widget, the
+// attributes that reload it in place.
+templ shell(f *Frame, kind string) {
+	if f.PollURL != "" {
+		<div
+			id={ f.ID }
+			class="irwg"
+			data-irwg={ kind }
+			data-irwg-src={ f.SourceURL }
+			data-irwg-poll
+			hx-get={ f.PollURL }
+			hx-trigger={ f.PollTrigger }
+			hx-swap="outerMorph"
+			{ csp.HTMXNonceAttrs(ctx)... }
+		>
+			@heading(f)
+			{ children... }
+		</div>
+	} else {
+		<div id={ f.ID } class="irwg" data-irwg={ kind } data-irwg-src={ f.SourceURL }>
+			@heading(f)
+			{ children... }
+		</div>
+	}
+}
+
+templ heading(f *Frame) {
+	if f.ActionsInHeading && len(f.Actions) > 0 {
+		<div class="irwg-heading-row">
+			<h2 class="ir-widget-heading">{ f.GetLabel() }</h2>
+			<div class="irwg-actions">
+				for _, a := range f.Actions {
+					@a
+				}
+			</div>
+		</div>
+	} else if label := f.GetLabel(); label != "" {
+		<h2 class="ir-widget-heading">{ label }</h2>
+	}
+}
+
+// cardHead is a card's title row: an icon tile, the title and description,
+// and something on the right (a badge, a count).
+templ cardHead(title, description string, ic *icon.Icon, tone Tone, aside templ.Component) {
+	if title != "" || description != "" || ic != nil || aside != nil {
+		<header class="irwg-head">
+			if ic != nil {
+				<span class="irwg-icon" data-tone={ tone.attr() } aria-hidden="true">
+					@ic.Component()
+				</span>
+			}
+			<div class="irwg-head-text">
+				if title != "" {
+					<h3 class="irwg-title">{ title }</h3>
+				}
+				if description != "" {
+					<p class="irwg-desc">{ description }</p>
+				}
+			</div>
+			if aside != nil {
+				<div class="irwg-head-aside">
+					@aside
+				</div>
+			}
+		</header>
+	}
+}
+
+templ badge(b Badge) {
+	<span class="irwg-badge" data-tone={ b.Tone.attr() } data-muted?={ b.Muted }>{ b.Label }</span>
+}
+
+templ badgeAside(b Badge) {
+	if b.Label != "" {
+		@badge(b)
+	}
+}
+
+templ textAside(text string) {
+	if text != "" {
+		<span class="irwg-meta">{ text }</span>
+	}
+}
+
+// footer holds a card's links and its own action buttons.
+templ footer(ls []Link, actions []templ.Component) {
+	if len(ls) > 0 || len(actions) > 0 {
+		<footer class="irwg-foot">
+			for _, l := range ls {
+				@linkButton(l)
+			}
+			for _, a := range actions {
+				@a
+			}
+		</footer>
+	}
+}
+
+// itemButtons are the action buttons of the item with key.
+templ itemButtons(f *Frame, key string) {
+	if buttons := f.ItemActions[key]; len(buttons) > 0 {
+		<span class="irwg-item-actions">
+			for _, b := range buttons {
+				@b
+			}
+		</span>
+	}
+}
+
+templ linkButton(l Link) {
+	if l.NewTab {
+		<a href={ templ.URL(l.Href) } class={ linkClass(l) } target="_blank" rel="noopener noreferrer">
+			@linkBody(l)
+		</a>
+	} else {
+		<a href={ templ.URL(l.Href) } class={ linkClass(l) }>
+			@linkBody(l)
+		</a>
+	}
+}
+
+templ linkBody(l Link) {
+	if l.Icon != nil {
+		@l.Icon.Component()
+	}
+	<span>{ l.Label }</span>
+}
+
+// copyButton copies value to the clipboard (gallery.js).
+templ copyButton(value string) {
+	<button type="button" class="irwg-iconbtn" data-irwg-copy={ value } title={ t(ctx, "copy.copy") } aria-label={ t(ctx, "copy.copy") }>
+		<span class="irwg-when-idle">
+			@icons.Copy.Component()
+		</span>
+		<span class="irwg-when-done">
+			@icons.Check.Component()
+		</span>
+	</button>
+}
+
+// secretValue shows value masked, with buttons to reveal and copy it. The
+// value is in the page: masking keeps it off a shared screen, not from the
+// browser.
+templ secretValue(value string) {
+	<span class="irwg-secret" data-irwg-secret>
+		<code class="irwg-code" data-irwg-secret-text data-value={ value } data-masked={ mask(value) }>{ mask(value) }</code>
+		<button type="button" class="irwg-iconbtn" data-irwg-reveal title={ t(ctx, "copy.reveal") } aria-label={ t(ctx, "copy.reveal") } aria-pressed="false">
+			<span class="irwg-when-masked">
+				@icons.Eye.Component()
+			</span>
+			<span class="irwg-when-revealed">
+				@icons.EyeOff.Component()
+			</span>
+		</button>
+		@copyButton(value)
+	</span>
+}
+
+templ codeValue(value string, copyable bool) {
+	<span class="irwg-secret">
+		<code class="irwg-code">{ value }</code>
+		if copyable {
+			@copyButton(value)
+		}
+	</span>
+}
+
+// meterBar is a thin progress bar.
+templ meterBar(r float64, tone Tone) {
+	<span class="irwg-bar" data-tone={ tone.attr() }>
+		<span class="irwg-bar-fill" style={ "width:" + pct(r) }></span>
+	</span>
+}
+
+func linkClass(l Link) string {
+	if l.Primary {
+		return "ir-btn-sm-primary irwg-link"
+	}
+	return "ir-btn-sm-outline irwg-link"
+}
+
+// mask hides all but the last four letters and digits of value, keeping its
+// separators: "AB12-CD34-EF56" becomes "••••-••••-EF56".
+func mask(value string) string {
+	runes := []rune(value)
+	keep := 4
+	var b strings.Builder
+	for i := len(runes) - 1; i >= 0; i-- {
+		r := runes[i]
+		isAlnum := (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')
+		if isAlnum && keep > 0 {
+			keep--
+			runes[i] = r
+			continue
+		}
+		if isAlnum {
+			runes[i] = '•'
+		}
+	}
+	b.WriteString(string(runes))
+	return b.String()
+}

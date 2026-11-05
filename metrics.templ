@@ -1,0 +1,60 @@
+package gallery
+
+import "github.com/iridiumgo/iridium-icons/icon/icons"
+
+templ metricsView(c *MetricsConcrete) {
+	@shell(&c.Frame, "metrics") {
+		<div class="irwg-metrics">
+			for _, m := range c.Metrics {
+				if m.Href != "" {
+					<a class="irwg-card irwg-metric" href={ templ.URL(m.Href) }>
+						@metricBody(m)
+					</a>
+				} else {
+					<div class="irwg-card irwg-metric">
+						@metricBody(m)
+					</div>
+				}
+			}
+		</div>
+	}
+}
+
+templ metricBody(m Metric) {
+	<div class="irwg-metric-top">
+		<span class="irwg-metric-label">{ m.Label }</span>
+		if m.Icon != nil {
+			<span class="irwg-metric-icon" aria-hidden="true">
+				@m.Icon.Component()
+			</span>
+		}
+	</div>
+	<div class="irwg-metric-value" x-data="ir_stat_count" data-count-to={ m.Value } x-text="displayValue">{ m.Value }</div>
+	<div class="irwg-metric-bottom">
+		<div class="irwg-metric-change">
+			if m.HasChange {
+				<span class="irwg-delta" data-tone={ m.changeTone().attr() }>
+					if m.Change >= 0 {
+						@icons.TrendingUp.Component()
+					} else {
+						@icons.TrendingDown.Component()
+					}
+					<span>{ m.changeText() }</span>
+				</span>
+			}
+			if m.caption(ctx) != "" {
+				<span class="irwg-metric-caption">{ m.caption(ctx) }</span>
+			}
+		</div>
+		if len(m.Trend) > 1 {
+			@sparkline(m.Trend, m.changeTone())
+		}
+	</div>
+}
+
+templ sparkline(values []float64, tone Tone) {
+	<svg class="irwg-spark" data-tone={ tone.attr() } viewBox={ sparkViewBox() } preserveAspectRatio="none" aria-hidden="true">
+		<path class="irwg-spark-area" d={ sparkArea(values) }></path>
+		<polyline class="irwg-spark-line" points={ sparkLine(values) } vector-effect="non-scaling-stroke"></polyline>
+	</svg>
+}

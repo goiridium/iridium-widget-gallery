@@ -1,0 +1,88 @@
+package gallery
+
+import "github.com/iridiumgo/iridium-icons/icon/icons"
+
+templ licenceCardView(c *LicenceCardConcrete) {
+	@shell(&c.Frame, "licence-card") {
+		<section class="irwg-card" data-status={ string(c.Status) }>
+			@cardHead(c.Title, c.Description, c.Icon, c.Status.Tone(), badge(NewBadge(c.Status.label(ctx), c.Status.Tone())))
+			if c.Licence.Note != "" {
+				@note(c.Licence.Note, c.Status.Tone())
+			} else if !c.Licence.Installed() {
+				@note(t(ctx, "licence.none"), ToneWarning)
+			}
+			<dl class="irwg-rows">
+				if c.Licence.LicensedTo != "" {
+					<div class="irwg-row">
+						<dt>{ t(ctx, "licence.licensed_to") }</dt>
+						<dd><span class="irwg-row-value"><span>{ c.Licence.LicensedTo }</span></span></dd>
+					</div>
+				}
+				if c.Licence.Plan != "" {
+					<div class="irwg-row">
+						<dt>{ t(ctx, "licence.plan") }</dt>
+						<dd><span class="irwg-row-value">@badge(NewBadge(c.Licence.Plan, TonePrimary))</span></dd>
+					</div>
+				}
+				if c.Licence.Key != "" {
+					<div class="irwg-row">
+						<dt>{ t(ctx, "licence.key") }</dt>
+						<dd><span class="irwg-row-value">@secretValue(c.Licence.Key)</span></dd>
+					</div>
+				}
+				if c.Licence.Serial != "" {
+					<div class="irwg-row">
+						<dt>{ t(ctx, "licence.serial") }</dt>
+						<dd><span class="irwg-row-value">@codeValue(c.Licence.Serial, true)</span></dd>
+					</div>
+				}
+				if c.Licence.Installed() {
+					<div class="irwg-row">
+						<dt>{ t(ctx, "licence.valid") }</dt>
+						<dd>
+							<span class="irwg-row-value">@badge(c.validity(ctx))</span>
+							if !c.Licence.Issued.IsZero() {
+								<span class="irwg-hint">{ t(ctx, "licence.issued") } { formatDate(ctx, c.Licence.Issued) }</span>
+							}
+						</dd>
+					</div>
+				}
+				if c.Licence.Seats > 0 {
+					<div class="irwg-row" data-stacked>
+						<dt>
+							<span>{ t(ctx, "licence.seats") }</span>
+							<span class="irwg-num">{ t(ctx, "licence.seats_used", FormatNumber(float64(c.Licence.SeatsUsed), 0), FormatNumber(float64(c.Licence.Seats), 0)) }</span>
+						</dt>
+						<dd>
+							@meterBar(ratio(float64(c.Licence.SeatsUsed), float64(c.Licence.Seats)), DefaultThresholds.Tone(float64(c.Licence.SeatsUsed)/float64(c.Licence.Seats)))
+						</dd>
+					</div>
+				}
+			</dl>
+			if len(c.Licence.Features) > 0 {
+				<div class="irwg-features">
+					<div class="irwg-subhead">
+						<span>{ t(ctx, "licence.features") }</span>
+						<span class="irwg-meta">{ t(ctx, "licence.features_active", c.activeFeatures(), len(c.Licence.Features)) }</span>
+					</div>
+					<ul class="irwg-feature-grid">
+						for _, f := range c.Licence.Features {
+							<li class="irwg-feature" data-on?={ f.Licensed }>
+								<span class="irwg-feature-icon" aria-hidden="true">
+									if f.Licensed {
+										@icons.CircleCheck.Component()
+									} else {
+										@icons.CircleMinus.Component()
+									}
+								</span>
+								<span class="irwg-feature-name">{ f.Name }</span>
+								<span class="irwg-feature-state">{ f.state(ctx) }</span>
+							</li>
+						}
+					</ul>
+				</div>
+			}
+			@footer(c.Links, c.Frame.Actions)
+		</section>
+	}
+}

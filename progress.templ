@@ -1,0 +1,138 @@
+package gallery
+
+import (
+	"strconv"
+
+	"github.com/iridiumgo/iridium-icons/icon/icons"
+)
+
+templ timelineView(c *TimelineConcrete) {
+	@shell(&c.Frame, "timeline") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, nil)
+			<ol class="irwg-timeline">
+				for _, e := range c.Events {
+					<li class="irwg-event">
+						<span class="irwg-event-marker" data-tone={ e.Tone.attr() } data-icon?={ e.Icon != nil } aria-hidden="true">
+							if e.Icon != nil {
+								@e.Icon.Component()
+							}
+						</span>
+						<div class="irwg-event-body">
+							<div class="irwg-event-line">
+								<span class="irwg-event-title">
+									if e.Href != "" {
+										<a class="irwg-a" href={ templ.URL(e.Href) }>{ e.Title }</a>
+									} else {
+										{ e.Title }
+									}
+								</span>
+								<span class="irwg-event-side">
+									if !e.At.IsZero() {
+										<time class="irwg-event-time" datetime={ e.At.Format("2006-01-02T15:04:05Z07:00") } title={ formatDateTime(ctx, e.At) }>{ relativeTime(ctx, e.At, c.Now) }</time>
+									}
+									@itemButtons(&c.Frame, e.key())
+								</span>
+							</div>
+							if e.Description != "" {
+								<p class="irwg-event-desc">{ e.Description }</p>
+							}
+							if e.Actor != "" {
+								<span class="irwg-event-actor">
+									<span class="irwg-avatar-xs" data-series={ avatarSeries(e.Actor) }>{ initials(e.Actor) }</span>
+									{ e.Actor }
+								</span>
+							}
+						</div>
+					</li>
+				}
+			</ol>
+			@footer(c.Links, c.Frame.Actions)
+		</section>
+	}
+}
+
+templ checklistView(c *ChecklistConcrete) {
+	@shell(&c.Frame, "checklist") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, badge(c.progress(ctx)))
+			<div class="irwg-body">
+				@meterBar(ratio(float64(c.done()), float64(len(c.Tasks))), checklistTone(c))
+			</div>
+			<ul class="irwg-tasks">
+				for i, tk := range c.Tasks {
+					<li class="irwg-task" data-done?={ tk.Done } data-next?={ i == c.next() }>
+						<span class="irwg-task-check" aria-hidden="true">
+							if tk.Done {
+								@icons.Check.Component()
+							} else {
+								{ strconv.Itoa(i + 1) }
+							}
+						</span>
+						<span class="irwg-task-text">
+							<span class="irwg-task-title">{ tk.Title }</span>
+							if tk.Description != "" && !tk.Done {
+								<span class="irwg-task-desc">{ tk.Description }</span>
+							}
+						</span>
+						if !tk.Done && tk.ActionHref != "" {
+							@linkButton(Link{Label: tk.ActionLabel, Href: tk.ActionHref, Primary: i == c.next()})
+						}
+						@itemButtons(&c.Frame, tk.key())
+					</li>
+				}
+			</ul>
+			@footer(nil, c.Frame.Actions)
+		</section>
+	}
+}
+
+templ stepperView(c *StepperConcrete) {
+	@shell(&c.Frame, "stepper") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, nil)
+			<ol class="irwg-steps" data-vertical?={ c.Vertical }>
+				for i, s := range c.Steps {
+					<li class="irwg-step" data-state={ stepState(s) }>
+						<span class="irwg-step-marker" aria-hidden="true">
+							switch s.State {
+								case StepComplete:
+									@icons.Check.Component()
+								case StepFailed:
+									@icons.X.Component()
+								default:
+									{ strconv.Itoa(i + 1) }
+							}
+						</span>
+						<span class="irwg-step-text">
+							<span class="irwg-step-label">{ s.Label }</span>
+							<span class="irwg-step-state">{ s.stateLabel(ctx) }</span>
+							if s.Description != "" {
+								<span class="irwg-step-desc">{ s.Description }</span>
+							}
+							if s.Meta != "" {
+								<span class="irwg-step-meta">{ s.Meta }</span>
+							}
+							@itemButtons(&c.Frame, s.key())
+						</span>
+					</li>
+				}
+			</ol>
+			@footer(nil, c.Frame.Actions)
+		</section>
+	}
+}
+
+func checklistTone(c *ChecklistConcrete) Tone {
+	if len(c.Tasks) > 0 && c.done() == len(c.Tasks) {
+		return ToneSuccess
+	}
+	return TonePrimary
+}
+
+func stepState(s Step) string {
+	if s.State == "" {
+		return string(StepUpcoming)
+	}
+	return string(s.State)
+}

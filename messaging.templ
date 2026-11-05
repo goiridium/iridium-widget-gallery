@@ -1,0 +1,132 @@
+package gallery
+
+import "github.com/iridiumgo/iridium-icons/icon/icons"
+
+templ calloutView(c *CalloutConcrete) {
+	@shell(&c.Frame, "callout") {
+		<div class="irwg-callout" data-tone={ c.Tone.attr() } role={ calloutRole(c.Tone) }>
+			if c.Icon != nil {
+				<span class="irwg-callout-icon" aria-hidden="true">
+					@c.Icon.Component()
+				</span>
+			}
+			<div class="irwg-callout-text">
+				if c.Title != "" {
+					<p class="irwg-callout-title">{ c.Title }</p>
+				}
+				if c.Body != "" {
+					<p class="irwg-callout-body">{ c.Body }</p>
+				}
+			</div>
+			if len(c.Links) > 0 || len(c.Frame.Actions) > 0 {
+				<div class="irwg-callout-actions">
+					for _, l := range c.Links {
+						@linkButton(l)
+					}
+					for _, a := range c.Frame.Actions {
+						@a
+					}
+				</div>
+			}
+		</div>
+	}
+}
+
+templ quickLinksView(c *QuickLinksConcrete) {
+	@shell(&c.Frame, "quick-links") {
+		<div class="irwg-shortcuts">
+			for _, s := range c.Shortcuts {
+				<a class="irwg-card irwg-shortcut" href={ templ.URL(s.Href) }>
+					if s.Icon != nil {
+						<span class="irwg-icon" data-tone={ s.Tone.attr() } aria-hidden="true">
+							@s.Icon.Component()
+						</span>
+					}
+					<span class="irwg-shortcut-text">
+						<span class="irwg-shortcut-title">
+							{ s.Title }
+							if s.Badge.Label != "" {
+								@badge(s.Badge)
+							}
+						</span>
+						if s.Description != "" {
+							<span class="irwg-shortcut-desc">{ s.Description }</span>
+						}
+					</span>
+					<span class="irwg-shortcut-arrow" aria-hidden="true">
+						@icons.ArrowUpRight.Component()
+					</span>
+				</a>
+			}
+		</div>
+	}
+}
+
+templ emptyStateView(c *EmptyStateConcrete) {
+	@shell(&c.Frame, "empty-state") {
+		<section class="irwg-card irwg-empty">
+			if c.Icon != nil {
+				<span class="irwg-empty-icon" aria-hidden="true">
+					@c.Icon.Component()
+				</span>
+			}
+			if c.Title != "" {
+				<h3 class="irwg-empty-title">{ c.Title }</h3>
+			}
+			if c.Body != "" {
+				<p class="irwg-empty-body">{ c.Body }</p>
+			}
+			if len(c.Links) > 0 || len(c.Frame.Actions) > 0 {
+				<div class="irwg-empty-actions">
+					for _, l := range c.Links {
+						@linkButton(l)
+					}
+					for _, a := range c.Frame.Actions {
+						@a
+					}
+				</div>
+			}
+		</section>
+	}
+}
+
+templ profileCardView(c *ProfileCardConcrete) {
+	@shell(&c.Frame, "profile-card") {
+		<section class="irwg-card">
+			<header class="irwg-profile">
+				<span class="irwg-avatar" data-series={ avatarSeries(c.Profile.Name) }>
+					if c.Profile.AvatarURL != "" {
+						<img src={ c.Profile.AvatarURL } alt=""/>
+					} else {
+						{ initials(c.Profile.Name) }
+					}
+					if c.Profile.Presence != "" {
+						<span class="irwg-presence" data-tone={ c.Profile.Presence.attr() }></span>
+					}
+				</span>
+				<div class="irwg-profile-text">
+					<h3 class="irwg-title">{ c.Profile.Name }</h3>
+					if c.Profile.Subtitle != "" {
+						<p class="irwg-desc">{ c.Profile.Subtitle }</p>
+					}
+					if len(c.Profile.Badges) > 0 {
+						<span class="irwg-pills">
+							for _, b := range c.Profile.Badges {
+								@badge(b)
+							}
+						</span>
+					}
+				</div>
+			</header>
+			@rowList(&c.Frame, c.Profile.Rows)
+			@footer(c.Profile.Links, c.Frame.Actions)
+		</section>
+	}
+}
+
+func calloutRole(tone Tone) string {
+	if tone == ToneDanger || tone == ToneWarning {
+		return "alert"
+	}
+	return "status"
+}

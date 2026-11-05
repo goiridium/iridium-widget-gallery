@@ -1,0 +1,58 @@
+package gallery
+
+templ metersView(c *MetersConcrete) {
+	@shell(&c.Frame, "meters") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, nil)
+			<ul class="irwg-meters">
+				for _, m := range c.Meters {
+					<li class="irwg-meter">
+						<div class="irwg-meter-line">
+							<span class="irwg-meter-label">{ m.Label }</span>
+							<span class="irwg-num irwg-meter-amount">{ m.amount() }</span>
+						</div>
+						@meterBar(m.ratio(), c.tone(m))
+						<div class="irwg-meter-line irwg-meter-sub">
+							<span>{ m.Caption }</span>
+							<span class="irwg-num" data-tone={ c.tone(m).attr() }>{ FormatPercent(m.Used/nonZero(m.Limit), 0) }</span>
+						</div>
+					</li>
+				}
+			</ul>
+			@footer(c.Links, c.Frame.Actions)
+		</section>
+	}
+}
+
+templ gaugesView(c *GaugesConcrete) {
+	@shell(&c.Frame, "gauges") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, nil)
+			<ul class="irwg-gauges">
+				for _, g := range c.Gauges {
+					<li class="irwg-gauge" data-tone={ c.tone(g).attr() }>
+						<span class="irwg-ring">
+							<svg viewBox="0 0 100 100" aria-hidden="true">
+								<circle class="irwg-ring-track" cx="50" cy="50" r="40"></circle>
+								<circle class="irwg-ring-fill" cx="50" cy="50" r="40" stroke-dasharray={ ringDash(g.ratio()) }></circle>
+							</svg>
+							<span class="irwg-ring-value irwg-num">{ g.display() }</span>
+						</span>
+						<span class="irwg-gauge-label">{ g.Label }</span>
+						if g.Caption != "" {
+							<span class="irwg-gauge-caption">{ g.Caption }</span>
+						}
+					</li>
+				}
+			</ul>
+			@footer(nil, c.Frame.Actions)
+		</section>
+	}
+}
+
+func nonZero(v float64) float64 {
+	if v == 0 {
+		return 1
+	}
+	return v
+}

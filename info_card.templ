@@ -1,0 +1,75 @@
+package gallery
+
+templ infoCardView(c *InfoCardConcrete) {
+	@shell(&c.Frame, "info-card") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, c.IconTone, asideBadge(c.Status))
+			@note(c.Note, c.NoteTone)
+			@rowList(&c.Frame, c.Rows)
+			@footer(c.Links, c.Frame.Actions)
+		</section>
+	}
+}
+
+templ note(text string, tone Tone) {
+	if text != "" {
+		<p class="irwg-note" data-tone={ tone.attr() }>{ text }</p>
+	}
+}
+
+templ rowList(f *Frame, rows []Row) {
+	if len(rows) > 0 {
+		<dl class="irwg-rows">
+			for _, r := range rows {
+				<div class="irwg-row" data-stacked?={ r.Stacked } data-muted?={ r.Muted }>
+					<dt>{ r.Label }</dt>
+					<dd>
+						<span class="irwg-row-value">
+							@rowValue(r)
+							@itemButtons(f, r.key())
+						</span>
+						if r.Hint != "" {
+							<span class="irwg-hint">{ r.Hint }</span>
+						}
+					</dd>
+				</div>
+			}
+		</dl>
+	}
+}
+
+templ rowValue(r Row) {
+	switch r.kind {
+		case rowSecret:
+			@secretValue(r.Value)
+		case rowCode:
+			@codeValue(r.Value, r.Copyable)
+		default:
+			if r.Href != "" {
+				<a class="irwg-a" href={ templ.URL(r.Href) }>{ r.Value }</a>
+			} else if r.Value != "" {
+				<span>{ r.Value }</span>
+			}
+	}
+	if len(r.Badges) > 0 {
+		<span class="irwg-pills">
+			for _, b := range r.Badges {
+				@badge(b)
+			}
+		</span>
+	}
+}
+
+func asideBadge(b Badge) templ.Component {
+	if b.Label == "" {
+		return nil
+	}
+	return badge(b)
+}
+
+func asideText(text string) templ.Component {
+	if text == "" {
+		return nil
+	}
+	return textAside(text)
+}

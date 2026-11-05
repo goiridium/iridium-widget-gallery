@@ -1,0 +1,130 @@
+package gallery
+
+import (
+	"strconv"
+
+	"github.com/iridiumgo/iridium-icons/icon/icons"
+)
+
+templ statusBoardView(c *StatusBoardConcrete) {
+	@shell(&c.Frame, "status-board") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, nil)
+			if c.Summary && len(c.Services) > 0 {
+				@statusSummary(c)
+			}
+			<ul class="irwg-services">
+				for _, s := range c.Services {
+					<li class="irwg-service" data-tone={ s.Status.Tone().attr() }>
+						<span class="irwg-dot" aria-hidden="true"></span>
+						<span class="irwg-service-text">
+							<span class="irwg-service-name">
+								if s.Icon != nil {
+									@s.Icon.Component()
+								}
+								if s.Href != "" {
+									<a class="irwg-a" href={ templ.URL(s.Href) }>{ s.Name }</a>
+								} else {
+									{ s.Name }
+								}
+							</span>
+							if s.Detail != "" {
+								<span class="irwg-service-detail">{ s.Detail }</span>
+							}
+						</span>
+						<span class="irwg-service-status">{ s.Status.label(ctx) }</span>
+						@itemButtons(&c.Frame, s.key())
+					</li>
+				}
+			</ul>
+			@footer(c.Links, c.Frame.Actions)
+		</section>
+	}
+}
+
+templ statusSummary(c *StatusBoardConcrete) {
+	{{ tone, key := c.Overall() }}
+	<div class="irwg-summary" data-tone={ tone.attr() }>
+		if tone == ToneSuccess {
+			@icons.CircleCheck.Component()
+		} else if tone == ToneInfo {
+			@icons.Info.Component()
+		} else {
+			@icons.TriangleAlert.Component()
+		}
+		<span class="irwg-summary-text">{ t(ctx, key) }</span>
+		<span class="irwg-summary-time">{ t(ctx, "status.checked", c.CheckedAt.Format("15:04:05")) }</span>
+	</div>
+}
+
+templ trackerView(c *TrackerConcrete) {
+	@shell(&c.Frame, "tracker") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, nil)
+			<div class="irwg-body irwg-tracks">
+				for _, tr := range c.Tracks {
+					<div class="irwg-track">
+						<div class="irwg-track-head">
+							<span class="irwg-track-name">{ tr.Name }</span>
+							<span class="irwg-num irwg-meta">{ tr.summary(ctx) }</span>
+						</div>
+						<div class="irwg-track-blocks" style={ "grid-template-columns:repeat(" + strconv.Itoa(max(1, len(tr.Blocks))) + ",minmax(0,1fr))" }>
+							for _, b := range tr.Blocks {
+								<span class="irwg-block" data-tone={ b.Tone.attr() } data-tip={ b.Tip } role="img" aria-label={ b.Tip }></span>
+							}
+						</div>
+					</div>
+				}
+				if c.Start != "" || c.End != "" {
+					<div class="irwg-track-range">
+						<span>{ c.Start }</span>
+						<span>{ c.End }</span>
+					</div>
+				}
+			</div>
+			@footer(nil, c.Frame.Actions)
+		</section>
+	}
+}
+
+templ heatmapView(c *HeatmapConcrete) {
+	@shell(&c.Frame, "heatmap") {
+		<section class="irwg-card">
+			@cardHead(c.Title, c.Description, c.Icon, TonePrimary, asideText(t(ctx, "heatmap.summary", FormatNumber(c.Total, 0)+unitSuffix(c.Unit), len(c.Weeks))))
+			<div class="irwg-body" data-tone={ c.Tone.attr() }>
+				<div class="irwg-heatmap" style={ "--irwg-weeks:" + strconv.Itoa(len(c.Weeks)) }>
+					<span class="irwg-heat-corner"></span>
+					for i := range c.Weeks {
+						<span class="irwg-heat-month">{ c.monthLabel(ctx, i) }</span>
+					}
+					for d, name := range []string{t(ctx, "day.mon"), "", t(ctx, "day.wed"), "", t(ctx, "day.fri"), "", ""} {
+						<span class="irwg-heat-day">{ name }</span>
+						for _, week := range c.Weeks {
+							{{ cell := week[d] }}
+							if cell.Future {
+								<span class="irwg-heat-cell" data-future></span>
+							} else {
+								<span class="irwg-heat-cell" data-level={ strconv.Itoa(cell.Level) } title={ c.tip(ctx, cell) }></span>
+							}
+						}
+					}
+				</div>
+				<div class="irwg-heat-legend">
+					<span>{ t(ctx, "heatmap.less") }</span>
+					for level := range 5 {
+						<span class="irwg-heat-cell" data-level={ strconv.Itoa(level) }></span>
+					}
+					<span>{ t(ctx, "heatmap.more") }</span>
+				</div>
+			</div>
+			@footer(nil, c.Frame.Actions)
+		</section>
+	}
+}
+
+func unitSuffix(unit string) string {
+	if unit == "" {
+		return ""
+	}
+	return " " + unit
+}
