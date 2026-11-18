@@ -8,14 +8,15 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/core/context/ctxWidget"
-	"github.com/iridiumgo/iridium/core/field/fieldUtil"
-	"github.com/iridiumgo/iridium/core/logger"
-	"github.com/iridiumgo/iridium/core/routes"
-	"github.com/iridiumgo/iridium/core/tools"
-	"github.com/iridiumgo/iridium/core/widget"
-	"github.com/iridiumgo/iridium/network/wrapper"
+	"github.com/goiridium/iridium/bootstrap"
+	"github.com/goiridium/iridium/bootstrap/extend"
+	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/field/fieldUtil"
+	"github.com/goiridium/iridium/core/logger"
+	"github.com/goiridium/iridium/core/routes"
+	"github.com/goiridium/iridium/core/tools"
+	"github.com/goiridium/iridium/core/widget"
+	"github.com/goiridium/iridium/network/wrapper"
 )
 
 // Ctx is the context every gallery widget's callbacks receive: the request,
@@ -50,7 +51,7 @@ type Base[W any, C widget.IWidgetConcrete] struct {
 func newBase[W any, C widget.IWidgetConcrete](self W, k *kind[W, C], slug string) Base[W, C] {
 	k.register()
 	return Base[W, C]{
-		WidgetResolvable: *widget.NewWidgetResolvable[Ctx](slug),
+		WidgetResolvable: *widget.NewWidget[Ctx](slug),
 		self:             self,
 		kind:             k,
 	}
@@ -210,7 +211,7 @@ func (b *Base[W, C]) resolveFrame(ctx Ctx) (Frame, error) {
 		return frame, err
 	}
 	frame.slug = slug
-	frame.SourceURL = ctx.GetPanelPath() + slug + pollPath
+	frame.SourceURL = ctx.PanelPath() + slug + pollPath
 	if b.PollInterval > 0 {
 		frame.PollURL = frame.SourceURL
 		frame.PollTrigger = pollTrigger(b.PollInterval)
@@ -288,10 +289,10 @@ func newKind[R any, C widget.IWidgetConcrete](resolver, view string, resolve fun
 func (k *kind[R, C]) register() {
 	k.once.Do(func() {
 		registerAssets()
-		bootstrap.RegisterContextFactory[R, Ctx](k.resolver, func(w http.ResponseWriter, r *http.Request, _ R) (Ctx, error) {
+		extend.RegisterContextFactory[R, Ctx](k.resolver, func(w http.ResponseWriter, r *http.Request, _ R) (Ctx, error) {
 			return ctxWidget.NewWidgetContext(r, w), nil
 		})
-		bootstrap.RegisterContextResolver[R, C, Ctx](k.resolver, k.resolve)
+		extend.RegisterContextResolver[R, C, Ctx](k.resolver, k.resolve)
 		bootstrap.RegisterNamedView[C](k.view, func(c C) (templ.Component, error) {
 			return k.render(c), nil
 		})
@@ -299,15 +300,15 @@ func (k *kind[R, C]) register() {
 }
 
 func (k *kind[R, C]) concrete(ctx Ctx, v R) widget.IWidgetConcrete {
-	return bootstrap.MustResolveConcreteWithContext[R, C, Ctx](ctx, k.resolver, v)
+	return extend.MustResolveConcreteWithContext[R, C, Ctx](ctx, k.resolver, v)
 }
 
 func (k *kind[R, C]) concreteFor(w http.ResponseWriter, r *http.Request, v R) widget.IWidgetConcrete {
-	return bootstrap.MustResolveConcreteWithRequest[R, C, Ctx](w, r, k.resolver, v)
+	return extend.MustResolveConcreteWithRequest[R, C, Ctx](w, r, k.resolver, v)
 }
 
 func (k *kind[R, C]) component(w http.ResponseWriter, r *http.Request, v R) templ.Component {
-	return bootstrap.MustResolveComponentFromResolvableWithRequest[R, C, Ctx](w, r, k.resolver, k.view, v)
+	return extend.MustResolveComponentFromResolvableWithRequest[R, C, Ctx](w, r, k.resolver, k.view, v)
 }
 
 // Helpers //

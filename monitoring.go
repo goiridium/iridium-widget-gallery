@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/bootstrap/extend"
+	"github.com/goiridium/iridium/core/tools"
 	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/core/tools"
 )
 
 // ServiceStatus is the health of one service.
@@ -130,7 +130,7 @@ type StatusBoardConcrete struct {
 }
 
 func (c *StatusBoardConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewStatusBoard, c)
+	return extend.MustResolveTypedView(ViewStatusBoard, c)
 }
 
 // Overall sums the services up: the worst status, with "major outage" when
@@ -312,7 +312,7 @@ type TrackerConcrete struct {
 }
 
 func (c *TrackerConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewTracker, c)
+	return extend.MustResolveTypedView(ViewTracker, c)
 }
 
 var trackerKind = newKind(ResolverTracker, ViewTracker, resolveTracker, trackerView)
@@ -421,7 +421,7 @@ type HeatmapConcrete struct {
 }
 
 func (c *HeatmapConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewHeatmap, c)
+	return extend.MustResolveTypedView(ViewHeatmap, c)
 }
 
 // monthLabel is the month name to show over week i: on the first week that

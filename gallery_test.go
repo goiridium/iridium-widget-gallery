@@ -14,15 +14,15 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/config"
-	"github.com/iridiumgo/iridium/core/auth/user"
-	"github.com/iridiumgo/iridium/core/context/ctxkeys"
-	"github.com/iridiumgo/iridium/core/iridium"
-	pagepanel "github.com/iridiumgo/iridium/core/page/panel"
-	corepanel "github.com/iridiumgo/iridium/core/panel"
-	"github.com/iridiumgo/iridium/core/widget"
-	"github.com/iridiumgo/iridium/network/middleware"
+	"github.com/goiridium/iridium/bootstrap"
+	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/auth/user"
+	"github.com/goiridium/iridium/core/context/ctxkeys"
+	"github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/core/page/pages"
+	corepanel "github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/core/widget"
+	"github.com/goiridium/iridium/network/middleware"
 )
 
 // Logic //
@@ -337,23 +337,23 @@ func TestSpanReachesThePageGrid(t *testing.T) {
 // widget grid of columns when given, with the middleware a real panel has.
 func servePageWithColumns(t *testing.T, columns map[string]int, widgets ...widget.IWidgetResolvable) *http.ServeMux {
 	t.Helper()
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.AppKey = base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{1}, 64))
 	cfg.AppEncryptionKey = base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{2}, 32))
-	cfg.AppEnv = "test"
+	cfg.AppEnv = config.EnvTest
 	mux := http.NewServeMux()
-	page := pagepanel.NewCustomPanelPage("Page", "page").HeaderWidgets(widgets...)
+	page := pages.NewCustomPanelPage("Page", "page").HeaderWidgets(widgets...)
 	if columns != nil {
 		page.HeaderColumns(columns)
 	}
-	admin := corepanel.NewPanel(mux).ID("admin").Path("admin").PanelItems(page).
+	admin := corepanel.New(mux).ID("admin").Path("admin").PanelItems(page).
 		Middleware(func(next http.Handler) http.Handler {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ctxkeys.User, user.IUser(testUser{}))))
 			})
 		}).
 		PanelMiddleware(middleware.Spa, middleware.ErrorPages)
-	iridium.NewIridiumApp(cfg).RegisterPanels(admin).Initialize(mux)
+	iridium.NewApp(cfg).RegisterPanels(admin).Initialize(mux)
 	return mux
 }
 
@@ -459,7 +459,7 @@ func TestActionResponses(t *testing.T) {
 	other := NewEmptyState("other").Title("Other")
 	hide := false
 	card := NewCallout("card").Title("Card").HiddenFn(func(Ctx) bool { return hide }).Actions(
-		NewAction("redirect").Callback(func(ctx *ActionCtx) error { ctx.HXRedirect("/elsewhere"); return nil }),
+		NewAction("redirect").Callback(func(ctx *ActionCtx) error { ctx.Redirect("/elsewhere"); return nil }),
 		NewAction("keep").Callback(func(ctx *ActionCtx) error { ctx.KeepWidget(); return nil }),
 		NewAction("refresh").Callback(func(ctx *ActionCtx) error { ctx.Refresh(other); return nil }),
 		NewAction("dismiss").Callback(func(*ActionCtx) error { hide = true; return nil }),

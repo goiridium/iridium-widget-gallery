@@ -6,10 +6,10 @@ import (
 	"unicode"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/bootstrap/extend"
+	"github.com/goiridium/iridium/core/tools"
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/core/tools"
 )
 
 // Callout //
@@ -37,7 +37,7 @@ type CalloutConcrete struct {
 }
 
 func (c *CalloutConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewCallout, c)
+	return extend.MustResolveTypedView(ViewCallout, c)
 }
 
 var calloutKind = newKind(ResolverCallout, ViewCallout, resolveCallout, calloutView)
@@ -198,7 +198,7 @@ type QuickLinksConcrete struct {
 }
 
 func (c *QuickLinksConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewQuickLinks, c)
+	return extend.MustResolveTypedView(ViewQuickLinks, c)
 }
 
 var quickLinksKind = newKind(ResolverQuickLinks, ViewQuickLinks, resolveQuickLinks, quickLinksView)
@@ -254,7 +254,7 @@ type EmptyStateConcrete struct {
 }
 
 func (c *EmptyStateConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewEmptyState, c)
+	return extend.MustResolveTypedView(ViewEmptyState, c)
 }
 
 var emptyStateKind = newKind(ResolverEmptyState, ViewEmptyState, resolveEmptyState, emptyStateView)
@@ -335,7 +335,7 @@ type ProfileCardConcrete struct {
 }
 
 func (c *ProfileCardConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewProfileCard, c)
+	return extend.MustResolveTypedView(ViewProfileCard, c)
 }
 
 var profileCardKind = newKind(ResolverProfileCard, ViewProfileCard, resolveProfileCard, profileCardView)

@@ -5,10 +5,10 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/bootstrap/extend"
+	"github.com/goiridium/iridium/core/tools"
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/core/tools"
 )
 
 // LicenceStatus is where a licence stands. Leave Licence.Status empty and the
@@ -154,7 +154,7 @@ type LicenceCardConcrete struct {
 }
 
 func (c *LicenceCardConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewLicenceCard, c)
+	return extend.MustResolveTypedView(ViewLicenceCard, c)
 }
 
 var licenceCardKind = newKind(ResolverLicenceCard, ViewLicenceCard, resolveLicenceCard, licenceCardView)

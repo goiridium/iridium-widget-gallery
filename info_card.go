@@ -2,9 +2,9 @@ package gallery
 
 import (
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/bootstrap/extend"
+	"github.com/goiridium/iridium/core/tools"
 	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/core/tools"
 )
 
 // Rows //
@@ -160,7 +160,7 @@ type InfoCardConcrete struct {
 }
 
 func (c *InfoCardConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewInfoCard, c)
+	return extend.MustResolveTypedView(ViewInfoCard, c)
 }
 
 var infoCardKind = newKind(ResolverInfoCard, ViewInfoCard, resolveInfoCard, infoCardView)

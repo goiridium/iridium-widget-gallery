@@ -5,9 +5,9 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/bootstrap/extend"
+	"github.com/goiridium/iridium/core/tools"
 	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/core/tools"
 )
 
 // Timeline //
@@ -102,7 +102,7 @@ type TimelineConcrete struct {
 }
 
 func (c *TimelineConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewTimeline, c)
+	return extend.MustResolveTypedView(ViewTimeline, c)
 }
 
 var timelineKind = newKind(ResolverTimeline, ViewTimeline, resolveTimeline, timelineView)
@@ -268,7 +268,7 @@ type ChecklistConcrete struct {
 }
 
 func (c *ChecklistConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewChecklist, c)
+	return extend.MustResolveTypedView(ViewChecklist, c)
 }
 
 func (c *ChecklistConcrete) done() int {
@@ -461,7 +461,7 @@ type StepperConcrete struct {
 }
 
 func (c *StepperConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewStepper, c)
+	return extend.MustResolveTypedView(ViewStepper, c)
 }
 
 var stepperKind = newKind(ResolverStepper, ViewStepper, resolveStepper, stepperView)

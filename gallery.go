@@ -23,7 +23,7 @@ import (
 	"embed"
 	"sync"
 
-	"github.com/iridiumgo/iridium/core/asset"
+	"github.com/goiridium/iridium/core/asset"
 )
 
 // AssetPackage namespaces the gallery's assets: they are served under

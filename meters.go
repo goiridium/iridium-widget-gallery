@@ -4,9 +4,9 @@ import (
 	"math"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/bootstrap/extend"
+	"github.com/goiridium/iridium/core/tools"
 	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/core/tools"
 )
 
 // Meter is one usage bar: how much of a limit is used.
@@ -81,7 +81,7 @@ type MetersConcrete struct {
 }
 
 func (c *MetersConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewMeters, c)
+	return extend.MustResolveTypedView(ViewMeters, c)
 }
 
 func (c *MetersConcrete) tone(m Meter) Tone {
@@ -240,7 +240,7 @@ type GaugesConcrete struct {
 }
 
 func (c *GaugesConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewGauges, c)
+	return extend.MustResolveTypedView(ViewGauges, c)
 }
 
 func (c *GaugesConcrete) tone(g Gauge) Tone {

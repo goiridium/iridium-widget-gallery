@@ -5,20 +5,20 @@ import (
 	"net/http"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/core/attributes"
+	"github.com/goiridium/iridium/core/blocks"
+	"github.com/goiridium/iridium/core/blocks/config"
+	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/logger"
+	"github.com/goiridium/iridium/i18n"
 	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium/core/attributes"
-	"github.com/iridiumgo/iridium/core/blocks"
-	"github.com/iridiumgo/iridium/core/blocks/config"
-	"github.com/iridiumgo/iridium/core/context/ctxWidget"
-	"github.com/iridiumgo/iridium/core/logger"
-	"github.com/iridiumgo/iridium/i18n"
 )
 
 // ItemParam is the form field an item action's button posts its item's key in.
 const ItemParam = "irwg_item"
 
 // ActionCtx is the context an action's callbacks receive: Iridium's widget
-// context (the request, the user, HXRedirect, Reload, AppendHXTrigger, and
+// context (the request, the user, Redirect, Reload, Trigger, and
 // notification.New(...).Send(ctx)), and the item the action was clicked on.
 type ActionCtx struct {
 	*ctxWidget.Widget
@@ -69,7 +69,7 @@ func (c *ActionCtx) Refresh(widgets ...interface{ GetSlug() string }) {
 //		})
 //
 // After the callback the widget renders again in place, unless the callback
-// navigated away (ctx.HXRedirect, ctx.Reload) or called ctx.KeepWidget.
+// navigated away (ctx.Redirect, ctx.Reload) or called ctx.KeepWidget.
 // Returning an error answers with Iridium's error toast; the error itself is
 // logged, never shown.
 type Action struct {
@@ -230,7 +230,7 @@ func (a *Action) render(ctx *ActionCtx, route, target string) templ.Component {
 		return nil
 	}
 	attrs := attributes.ActionAttributes(route, button.RequiresConfirmationBool,
-		button.ConfirmationMessageStr, button.ConfirmationTitleStr, ctx.GetPanelPath(), ctx.GetRequest().Context())
+		button.ConfirmationMessageStr, button.ConfirmationTitleStr, ctx.PanelPath(), ctx.GetRequest().Context())
 	attrs["hx-target"] = "#" + target
 	attrs["hx-swap"] = "outerMorph"
 	if ctx.item != "" {
@@ -240,7 +240,7 @@ func (a *Action) render(ctx *ActionCtx, route, target string) templ.Component {
 	for k, v := range button.AttributesMap {
 		attrs[k] = v
 	}
-	button.SetAttributes(attrs)
+	button.Attributes(attrs)
 	return button.Component()
 }
 
@@ -273,7 +273,7 @@ func (b *Base[W, C]) handleAction(a *Action, itemScoped bool) http.HandlerFunc {
 			return
 		}
 		if len(ctx.refresh) > 0 {
-			ctx.AppendHXTrigger("irwg:refresh", map[string]any{"ids": ctx.refresh})
+			ctx.Trigger("irwg:refresh", map[string]any{"ids": ctx.refresh})
 		}
 		header := w.Header()
 		if ctx.keep || header.Get("HX-Location") != "" || header.Get("HX-Redirect") != "" || header.Get("HX-Refresh") != "" {

@@ -16,15 +16,15 @@ import (
 	"sync"
 	"time"
 
+	iridiumconfig "github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/auth/user"
+	"github.com/goiridium/iridium/core/context/ctxkeys"
+	"github.com/goiridium/iridium/core/enum"
+	"github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/core/page/pages"
+	corepanel "github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/network/middleware"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	iridiumconfig "github.com/iridiumgo/iridium/config"
-	"github.com/iridiumgo/iridium/core/auth/user"
-	"github.com/iridiumgo/iridium/core/context/ctxkeys"
-	"github.com/iridiumgo/iridium/core/enum"
-	"github.com/iridiumgo/iridium/core/iridium"
-	pagepanel "github.com/iridiumgo/iridium/core/page/panel"
-	corepanel "github.com/iridiumgo/iridium/core/panel"
-	"github.com/iridiumgo/iridium/network/middleware"
 
 	gallery "github.com/goiridium/iridium-widget-gallery"
 )
@@ -43,24 +43,24 @@ func newMux() *http.ServeMux {
 	go live.run()
 
 	mux := http.NewServeMux()
-	config := iridiumconfig.NewIridiumConfig()
+	config := iridiumconfig.New()
 	config.AppName = "Widget Gallery"
 	config.AppKey = randomKey(64)
 	config.AppEncryptionKey = randomKey(32)
-	config.AppEnv = "development"
+	config.AppEnv = iridiumconfig.EnvDevelopment
 	// Browsers keep cookies per host, not per port: without a prefix of its
 	// own, any other Iridium app opened on localhost replaces this one's
 	// session and CSRF cookies, and its actions answer 403.
 	config.CookiePrefix = "irwg-demo-"
 
-	panel := corepanel.NewPanel(mux).
+	panel := corepanel.New(mux).
 		ID("gallery").
 		Path("gallery").
 		PanelItems(overviewPage(), licensingPage(), monitoringPage(), workflowsPage()).
-		Middleware(demoAuthentication, middleware.RecoveryMiddleware, middleware.SecurityHeaders, middleware.CSRFMiddleware).
+		Middleware(demoAuthentication, middleware.Recovery, middleware.SecurityHeaders, middleware.CSRF).
 		PanelMiddleware(middleware.Compression, middleware.Spa, middleware.ErrorPages)
 
-	iridium.NewIridiumApp(config).RegisterPanels(panel).Initialize(mux)
+	iridium.NewApp(config).RegisterPanels(panel).Initialize(mux)
 	mux.Handle("GET /{$}", http.RedirectHandler("/gallery/overview", http.StatusFound))
 	return mux
 }
@@ -75,7 +75,7 @@ var (
 
 // Overview //
 
-func overviewPage() *pagepanel.CustomPanelPage {
+func overviewPage() *pages.CustomPanelPage {
 	// The timeline is built first so the order action can refresh it.
 	activity := gallery.NewTimeline("activity").
 		Title("Recent activity").
@@ -92,11 +92,11 @@ func overviewPage() *pagepanel.CustomPanelPage {
 		Links(gallery.NewLink("View all activity", "#activity")).
 		Span(third)
 
-	return pagepanel.NewCustomPanelPage("Overview", "overview").
+	return pages.NewCustomPanelPage("Overview", "overview").
 		Title("Operations overview").
 		Description("KPI tiles, a live status board, an activity feed and plan usage. The buttons run server callbacks.").
-		NavigationIcon(icons.LayoutDashboard).
-		NavigationGroup("Dashboards").
+		NavIcon(icons.LayoutDashboard).
+		NavGroup("Dashboards").
 		ContentSize(enum.PageSize7Xl).
 		HeaderColumns(grid3).
 		HeaderWidgets(
@@ -157,7 +157,7 @@ func overviewPage() *pagepanel.CustomPanelPage {
 					gallery.NewAction("upgrade").Label("Upgrade plan").Primary().
 						Callback(func(ctx *gallery.ActionCtx) error {
 							toast(ctx, "Choose a plan", "Plans and licences are on the Licensing page.", gallery.ToneInfo)
-							ctx.HXRedirect("/licensing")
+							ctx.Redirect("/licensing")
 							return nil
 						}),
 				).
@@ -181,13 +181,13 @@ func overviewPage() *pagepanel.CustomPanelPage {
 
 // Licensing //
 
-func licensingPage() *pagepanel.CustomPanelPage {
+func licensingPage() *pages.CustomPanelPage {
 	today := time.Now()
-	return pagepanel.NewCustomPanelPage("Licensing", "licensing").
+	return pages.NewCustomPanelPage("Licensing", "licensing").
 		Title("Licensing and system").
 		Description("Licence cards, detail cards and the feature gate shown where a feature is not licensed.").
-		NavigationIcon(icons.KeyRound).
-		NavigationGroup("Admin").
+		NavIcon(icons.KeyRound).
+		NavGroup("Admin").
 		ContentSize(enum.PageSize7Xl).
 		HeaderColumns(grid2).
 		HeaderWidgets(
@@ -331,12 +331,12 @@ func licensingPage() *pagepanel.CustomPanelPage {
 
 // Monitoring //
 
-func monitoringPage() *pagepanel.CustomPanelPage {
-	return pagepanel.NewCustomPanelPage("Monitoring", "monitoring").
+func monitoringPage() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Monitoring", "monitoring").
 		Title("Monitoring").
 		Description("Gauges that poll, an uptime tracker, a deploy heatmap and breakdowns.").
-		NavigationIcon(icons.Activity).
-		NavigationGroup("Dashboards").
+		NavIcon(icons.Activity).
+		NavGroup("Dashboards").
 		ContentSize(enum.PageSize7Xl).
 		HeaderColumns(grid3).
 		HeaderWidgets(
@@ -407,12 +407,12 @@ func monitoringPage() *pagepanel.CustomPanelPage {
 
 // Workflows //
 
-func workflowsPage() *pagepanel.CustomPanelPage {
-	return pagepanel.NewCustomPanelPage("Workflows", "workflows").
+func workflowsPage() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Workflows", "workflows").
 		Title("Workflows").
 		Description("Steppers for a process, a setup checklist and an empty state, with actions that change them.").
-		NavigationIcon(icons.ListChecks).
-		NavigationGroup("Dashboards").
+		NavIcon(icons.ListChecks).
+		NavGroup("Dashboards").
 		ContentSize(enum.PageSize7Xl).
 		HeaderColumns(grid2).
 		HeaderWidgets(

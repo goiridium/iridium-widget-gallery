@@ -42,11 +42,11 @@ import (
 	"time"
 
 	gallery "github.com/goiridium/iridium-widget-gallery"
-	pagepanel "github.com/iridiumgo/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 )
 
-func overviewPage() *pagepanel.CustomPanelPage {
-	return pagepanel.NewCustomPanelPage("Overview", "overview").
+func overviewPage() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Overview", "overview").
 		HeaderColumns(map[string]int{"xs": 1, "md": 2, "xl": 3}).
 		HeaderWidgets(
 			gallery.NewMetrics("kpis").Metrics(
@@ -132,13 +132,13 @@ What happens after the callback is up to the callback:
 | returns `nil` | renders the widget again in place with fresh data, animating bars and rings to their new values |
 | calls `ctx.Refresh(otherWidget, ...)` | also renders those gallery widgets again |
 | calls `ctx.KeepWidget()` | leaves the widget as it is, for an action that only needs a toast |
-| calls `ctx.HXRedirect(url)` or `ctx.Reload()` | goes to another page, or renders the whole page again |
+| calls `ctx.Redirect(url)` or `ctx.Reload()` | goes to another page, or renders the whole page again |
 | hides its own widget (its `HiddenFn` turns true) | removes the widget, for a dismissed notice |
 | sends `notification.New(...).Send(ctx)` | shows a toast, together with any of the above |
 | returns an error | shows Iridium's error toast; the error is logged, never shown to the user |
 
-`ActionCtx` is Iridium's widget context (the request, the user, the panel path, `HXRedirect`, `Reload`,
-`AppendHXTrigger`) plus `Item()`, the key of the item that was clicked. The button is Iridium's own button, so
+`ActionCtx` is Iridium's widget context (the request, the user, the panel path, `Redirect`, `Reload`,
+`Trigger`) plus `Item()`, the key of the item that was clicked. The button is Iridium's own button, so
 `Label`, `Icon`, `Tooltip`, `Primary`, `Destructive`, `Ghost`, `Confirm` (Iridium's dialog), `Hidden`, `Disabled`
 and their `Fn` variants behave as they do everywhere else in Iridium.
 
@@ -147,7 +147,7 @@ and their `Fn` variants behave as they do everywhere else in Iridium.
 - `Can`, `Hidden` and `Disabled` are checked again on every request, with `ctx.Item()` set for an item action.
 - A posted item key must belong to one of the items the widget shows that user, so a request cannot name a row the
   user cannot see.
-- Requests go through your panel's `CSRFMiddleware`, like the rest of Iridium.
+- Requests go through your panel's `CSRF` middleware, like the rest of Iridium.
 
 An item's key is its `Key` (set with `WithKey`), falling back to its name, title or label. Give items an ID with
 `WithKey` when their titles can repeat.

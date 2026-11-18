@@ -6,7 +6,7 @@ import (
 	"maps"
 	"sync"
 
-	"github.com/iridiumgo/iridium/i18n"
+	"github.com/goiridium/iridium/i18n"
 )
 
 // The text the widgets write themselves (relative times, summaries, legends)

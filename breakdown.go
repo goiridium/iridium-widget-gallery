@@ -6,9 +6,9 @@ import (
 	"strconv"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/bootstrap/extend"
+	"github.com/goiridium/iridium/core/tools"
 	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/core/tools"
 )
 
 // ValueFormat writes a widget's numbers; FormatNumber with no decimals by
@@ -76,7 +76,7 @@ type CategoryBarConcrete struct {
 }
 
 func (c *CategoryBarConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewCategoryBar, c)
+	return extend.MustResolveTypedView(ViewCategoryBar, c)
 }
 
 // colour is the i-th segment's colour: its tone, or else the theme's chart
@@ -250,7 +250,7 @@ type BarListConcrete struct {
 }
 
 func (c *BarListConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewBarList, c)
+	return extend.MustResolveTypedView(ViewBarList, c)
 }
 
 var barListKind = newKind(ResolverBarList, ViewBarList, resolveBarList, barListView)

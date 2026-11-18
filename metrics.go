@@ -7,9 +7,9 @@ import (
 	"strings"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/bootstrap/extend"
+	"github.com/goiridium/iridium/core/tools"
 	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium/bootstrap"
-	"github.com/iridiumgo/iridium/core/tools"
 )
 
 // Metric is one KPI tile: a value, its change against a previous period and
@@ -114,7 +114,7 @@ type MetricsConcrete struct {
 }
 
 func (c *MetricsConcrete) Component() templ.Component {
-	return bootstrap.MustResolveTypedView(ViewMetrics, c)
+	return extend.MustResolveTypedView(ViewMetrics, c)
 }
 
 var metricsKind = newKind(ResolverMetrics, ViewMetrics, resolveMetrics, metricsView)
