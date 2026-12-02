@@ -43,7 +43,7 @@ func (s *demoState) reset() {
 	defer s.mu.Unlock()
 	now := time.Now()
 	s.started = now
-	s.secret = "sk_live_51NbqK2eZvKYlo2C7F3A"
+	s.secret = "sk_demo_51NbqK2eZvKYlo2C7F3A"
 	s.rotated = time.Time{}
 	s.restarting = map[string]time.Time{}
 	s.done = map[string]bool{"Create your account": true, "Install the licence": true}
@@ -124,7 +124,7 @@ func (s *demoState) rotateSecret() {
 	key := make([]byte, 10)
 	_, _ = rand.Read(key)
 	s.with(func() {
-		s.secret = "sk_live_" + strings.ToUpper(hex.EncodeToString(key))
+		s.secret = "sk_demo_" + strings.ToUpper(hex.EncodeToString(key))
 		s.rotated = time.Now()
 	})
 }

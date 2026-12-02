@@ -55,7 +55,7 @@ func TestLicenceStatusAt(t *testing.T) {
 func TestMaskKeepsSeparatorsAndTheLastFour(t *testing.T) {
 	cases := map[string]string{
 		"AB12-CD34-EF56": "••••-••••-EF56",
-		"sk_live_9F3A":   "••_••••_9F3A",
+		"sk_demo_9F3A":   "••_••••_9F3A",
 		"abc":            "abc",
 		"":               "",
 	}
