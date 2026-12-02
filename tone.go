@@ -1,7 +1,7 @@
 package gallery
 
 import (
-	"github.com/iridiumgo/iridium-icons/icon"
+	"github.com/goiridium/iridium-icons/icon"
 )
 
 // Tone is the colour a widget part takes from the theme. Tones map onto

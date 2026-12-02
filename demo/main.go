@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/goiridium/iridium-icons/icon/icons"
 	iridiumconfig "github.com/goiridium/iridium/config"
 	"github.com/goiridium/iridium/core/auth/user"
 	"github.com/goiridium/iridium/core/context/ctxkeys"
@@ -24,7 +25,6 @@ import (
 	"github.com/goiridium/iridium/core/page/pages"
 	corepanel "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
 
 	gallery "github.com/goiridium/iridium-widget-gallery"
 )

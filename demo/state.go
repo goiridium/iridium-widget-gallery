@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/notification"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
 
 	gallery "github.com/goiridium/iridium-widget-gallery"
 )

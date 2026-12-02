@@ -5,13 +5,13 @@ import (
 	"net/http"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium/core/attributes"
 	"github.com/goiridium/iridium/core/blocks"
 	"github.com/goiridium/iridium/core/blocks/config"
 	"github.com/goiridium/iridium/core/context/ctxWidget"
 	"github.com/goiridium/iridium/core/logger"
 	"github.com/goiridium/iridium/i18n"
-	"github.com/iridiumgo/iridium-icons/icon"
 )
 
 // ItemParam is the form field an item action's button posts its item's key in.

@@ -5,10 +5,10 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium-icons/icon"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/bootstrap/extend"
 	"github.com/goiridium/iridium/core/tools"
-	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
 )
 
 // LicenceStatus is where a licence stands. Leave Licence.Status empty and the

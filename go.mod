@@ -4,8 +4,8 @@ go 1.27.2
 
 require (
 	github.com/a-h/templ v0.3.1020
-	github.com/goiridium/iridium v0.2.0-alpha.4
-	github.com/iridiumgo/iridium-icons v1.0.9
+	github.com/goiridium/iridium v0.2.0-alpha.5
+	github.com/goiridium/iridium-icons v1.1.0
 )
 
 require (

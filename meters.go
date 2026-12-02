@@ -4,9 +4,9 @@ import (
 	"math"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium/bootstrap/extend"
 	"github.com/goiridium/iridium/core/tools"
-	"github.com/iridiumgo/iridium-icons/icon"
 )
 
 // Meter is one usage bar: how much of a limit is used.
