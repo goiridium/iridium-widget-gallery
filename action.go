@@ -9,7 +9,7 @@ import (
 	"github.com/goiridium/iridium/core/attributes"
 	"github.com/goiridium/iridium/core/blocks"
 	"github.com/goiridium/iridium/core/blocks/config"
-	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/context/ctxwidget"
 	"github.com/goiridium/iridium/core/logger"
 	"github.com/goiridium/iridium/i18n"
 )
@@ -21,14 +21,14 @@ const ItemParam = "irwg_item"
 // context (the request, the user, Redirect, Reload, Trigger, and
 // notification.New(...).Send(ctx)), and the item the action was clicked on.
 type ActionCtx struct {
-	*ctxWidget.Widget
+	*ctxwidget.Widget
 	item    string
 	keep    bool
 	refresh []string
 }
 
 func newActionCtx(r *http.Request, w http.ResponseWriter, item string) *ActionCtx {
-	return &ActionCtx{Widget: ctxWidget.NewWidgetContext(r, w), item: item}
+	return &ActionCtx{Widget: ctxwidget.NewWidgetContext(r, w), item: item}
 }
 
 // Item is the key of the item an item action was clicked on (a service, a
@@ -302,7 +302,7 @@ func (b *Base[W, C]) offers(r *http.Request, w http.ResponseWriter, item string)
 	if b.itemKeys == nil {
 		return false
 	}
-	for _, key := range b.itemKeys(ctxWidget.NewWidgetContext(r, w)) {
+	for _, key := range b.itemKeys(ctxwidget.NewWidgetContext(r, w)) {
 		if key == item {
 			return true
 		}

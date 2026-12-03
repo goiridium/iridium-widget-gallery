@@ -10,8 +10,8 @@ import (
 	"github.com/a-h/templ"
 	"github.com/goiridium/iridium/bootstrap"
 	"github.com/goiridium/iridium/bootstrap/extend"
-	"github.com/goiridium/iridium/core/context/ctxWidget"
-	"github.com/goiridium/iridium/core/field/fieldUtil"
+	"github.com/goiridium/iridium/core/context/ctxwidget"
+	"github.com/goiridium/iridium/core/field/fieldutil"
 	"github.com/goiridium/iridium/core/logger"
 	"github.com/goiridium/iridium/core/routes"
 	"github.com/goiridium/iridium/core/tools"
@@ -21,7 +21,7 @@ import (
 
 // Ctx is the context every gallery widget's callbacks receive: the request,
 // the signed-in user and the panel, as for Iridium's own widgets.
-type Ctx = *ctxWidget.Widget
+type Ctx = *ctxwidget.Widget
 
 // pollPath is the route, under a widget's slug, that a polling widget
 // reloads itself from.
@@ -108,7 +108,7 @@ func (b *Base[W, C]) Span(span map[string]int) W {
 
 // SpanFixed is shorthand for the same span at every breakpoint.
 func (b *Base[W, C]) SpanFixed(span int) W {
-	tools.SetFieldValue(&b.ColumnSpanMap, fieldUtil.ColumnSpanFixed(span))
+	tools.SetFieldValue(&b.ColumnSpanMap, fieldutil.ColumnSpanFixed(span))
 	return b.self
 }
 
@@ -290,7 +290,7 @@ func (k *kind[R, C]) register() {
 	k.once.Do(func() {
 		registerAssets()
 		extend.RegisterContextFactory[R, Ctx](k.resolver, func(w http.ResponseWriter, r *http.Request, _ R) (Ctx, error) {
-			return ctxWidget.NewWidgetContext(r, w), nil
+			return ctxwidget.NewWidgetContext(r, w), nil
 		})
 		extend.RegisterContextResolver[R, C, Ctx](k.resolver, k.resolve)
 		bootstrap.RegisterNamedView[C](k.view, func(c C) (templ.Component, error) {
