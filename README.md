@@ -4,10 +4,12 @@ Ready-made dashboard widgets for [Iridium](https://goiridium.dev) admin panels: 
 with trends, usage meters, gauges, status boards, uptime trackers, heatmaps, activity feeds, checklists, steppers,
 callouts and more.
 
-| | |
-|---|---|
-| ![Overview page in dark mode](docs/screenshots/overview-dark.png) | ![Licensing page](docs/screenshots/licensing-light.png) |
-| ![Monitoring page](docs/screenshots/monitoring-light.png) | ![Workflows page](docs/screenshots/workflows-light.png) |
+<p>
+  <img src="docs/screenshots/overview-dark.png" alt="Overview page in dark mode" width="49%">
+  <img src="docs/screenshots/licensing-light.png" alt="Licensing page" width="49%">
+  <img src="docs/screenshots/monitoring-light.png" alt="Monitoring page" width="49%">
+  <img src="docs/screenshots/workflows-light.png" alt="Workflows page" width="49%">
+</p>
 
 Every page of the demo, in light and dark mode, is in [docs/screenshots](docs/screenshots).
 
@@ -25,7 +27,7 @@ Every page of the demo, in light and dark mode, is in [docs/screenshots](docs/sc
 ## Requirements
 
 - Go 1.27 or newer
-- Iridium v0.1.0-alpha.19 or newer. Iridium is in alpha, so the gallery's API may change with it.
+- Iridium v0.2.0-alpha.9 or newer. Iridium is in alpha, so the gallery's API may change with it.
 
 ## Install
 
