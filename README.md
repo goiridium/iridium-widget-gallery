@@ -27,7 +27,7 @@ Every page of the demo, in light and dark mode, is in [docs/screenshots](docs/sc
 ## Requirements
 
 - Go 1.27 or newer
-- Iridium v0.3.0-alpha.1 or newer. Iridium is in alpha, so the gallery's API may change with it.
+- Iridium v0.3.0-alpha.2 or newer. Iridium is in alpha, so the gallery's API may change with it.
 
 ## Install
 

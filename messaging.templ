@@ -1,6 +1,9 @@
 package gallery
 
-import "github.com/goiridium/iridium-icons/icon/icons"
+import (
+	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/view/blocks"
+)
 
 templ calloutView(c *CalloutConcrete) {
 	@shell(&c.Frame, "callout") {
@@ -96,7 +99,7 @@ templ profileCardView(c *ProfileCardConcrete) {
 			<header class="irwg-profile">
 				<span class="irwg-avatar" data-series={ avatarSeries(c.Profile.Name) }>
 					if c.Profile.AvatarURL != "" {
-						<img src={ c.Profile.AvatarURL } alt=""/>
+						<img src={ blocks.ImageSrc(c.Profile.AvatarURL) } alt=""/>
 					} else {
 						{ initials(c.Profile.Name) }
 					}
